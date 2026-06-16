@@ -1,0 +1,303 @@
+/* ==============================================================================
+   1. RESET GLOBAL E CONFIGURAÇÃO DO FUNDO (SEM BORDAS)
+   ============================================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: 'Montserrat', sans-serif;
+    background-color: #f9f9f9;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Pseudo-elemento para aplicar o zoom de 15% na imagem de curvas de nível,
+   eliminando de vez qualquer borda branca ou transparente do arquivo original */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../assets/topo-bg.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    transform: scale(1.15); 
+    z-index: -1; 
+}
+
+/* ==============================================================================
+   2. CABEÇALHO (HEADER)
+   ============================================================================== */
+.header {
+    background-color: #6fb048;
+    color: white;
+    padding: 15px 40px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    width: 100%;
+}
+
+.header-container {
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+}
+
+.logo-container {
+    flex-shrink: 0;
+    z-index: 2;
+}
+
+.logo {
+    height: 45px;
+    display: block;
+}
+
+.title-container {
+    flex-grow: 1;
+    text-align: center;
+}
+
+.title-container h1 {
+    font-size: 1.8rem;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+/* ==============================================================================
+   3. ÁREA PRINCIPAL
+   ============================================================================== */
+.main-content {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+/* ==============================================================================
+   4. BARRA DE FILTROS (PESQUISA + DROPDOWNS)
+   ============================================================================== */
+.search-section {
+    width: 100%;
+    margin-bottom: 40px;
+    display: flex;
+    gap: 15px;
+}
+
+#searchInput {
+    flex: 2; 
+    padding: 15px 20px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: border-color 0.3s;
+}
+
+#projectSelect, #categorySelect {
+    flex: 1;
+    padding: 15px 20px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: border-color 0.3s;
+}
+
+#searchInput:focus, #projectSelect:focus, #categorySelect:focus {
+    border-color: #6fb048;
+}
+
+/* ==============================================================================
+   5. GRID DO CATÁLOGO E CARDS PADRONIZADOS
+   ============================================================================== */
+.catalog-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border-top: 5px solid #6fb048;
+    transition: transform 0.2s, box-shadow 0.2s;
+    
+    /* Força os cards a terem exatamente a mesma altura por linha */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.card-content {
+    flex-grow: 1; /* Empurra o botão Saiba Mais sempre para o rodapé do card */
+}
+
+.card h3 {
+    color: #6fb048;
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Tags de Projeto e Categoria */
+.tags-container {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.card-tag {
+    display: inline-block;
+    background: #e9f5e9;
+    color: #4a8c2a;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.card-tag.categoria {
+    background: #f0f0f0;
+    color: #555;
+}
+
+.card p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    color: #444;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word; /* Evita que nomes longos de arquivos quebrem o layout */
+}
+
+.card strong {
+    color: #111;
+    font-weight: 600;
+}
+
+/* Efeito de truncar o resumo em até 3 linhas */
+.resumo-texto.resumo-curto {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 15px;
+}
+
+/* Detalhes extras escondidos por padrão */
+.detalhes-extras {
+    margin-top: 15px;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Botão Saiba Mais / Ver Menos */
+.btn-ver-mais {
+    background: none;
+    border: none;
+    color: #6fb048;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    margin-top: 15px;
+    padding: 0;
+    text-decoration: underline;
+    width: fit-content;
+}
+
+.btn-ver-mais:hover {
+    color: #4a8c2a;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==============================================================================
+   6. RESPONSIVIDADE PARA CELULAR (MEDIA QUERY)
+   ============================================================================== */
+@media (max-width: 768px) {
+    .header {
+        padding: 15px 20px;
+    }
+    
+    .header-container {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .logo {
+        height: 38px;
+    }
+
+    .title-container h1 {
+        font-size: 1.35rem;
+    }
+
+    /* Empilha os três filtros de busca verticalmente */
+    .search-section {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    #searchInput, #projectSelect, #categorySelect {
+        width: 100%;
+        font-size: 15px;
+        padding: 12px 15px;
+    }
+
+    .main-content {
+        padding: 20px 10px;
+    }
+
+    .catalog-grid {
+        grid-template-columns: minmax(0, 1fr); /* Impede o card de vazar à direita */
+        gap: 15px;
+        width: 100%;
+    }
+
+    .card {
+        padding: 20px;
+        min-width: 0;
+        width: 100%;
+    }
+}
