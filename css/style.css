@@ -386,6 +386,21 @@ body::before {
     flex-grow: 1;
 }
 
+.card p.card-arquivo-fonte {
+    display: inline-block;
+    background: #f0f0f0;
+    color: #555;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 15px;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
 .card h3 {
     color: var(--verde);
     margin-bottom: 12px;
@@ -699,12 +714,130 @@ body::before {
     margin-bottom: 20px;
 }
 
+/* --- Cabeçalho e textos corridos do modal --- */
+.modal-titulo {
+    color: var(--verde);
+    margin-bottom: 5px;
+    font-size: 1.6rem;
+}
+
+.modal-secao {
+    margin-top: 25px;
+}
+
+.modal-titulo-secao {
+    margin-bottom: 12px;
+    color: #333;
+    font-size: 1rem;
+    border-bottom: 2px solid var(--verde);
+    display: inline-block;
+    padding-bottom: 3px;
+}
+
+.modal-texto {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #555;
+    text-align: justify;
+}
+
+/* --- Blocos de responsáveis / licença / restrições --- */
+.bloco-info {
+    background: #f4f9f1;
+    padding: 20px;
+    border-radius: var(--raio);
+    border: 1px solid #e1eedb;
+}
+
+.lista-info {
+    display: grid;
+    gap: 14px;
+}
+
+.lista-info.duas-colunas {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 30px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0; /* impede que textos longos estourem a coluna do grid */
+}
+
+.info-item.largura-total {
+    grid-column: 1 / -1;
+}
+
+.info-rotulo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6b7a63;
+}
+
+.info-valor {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+.info-valor.vazio {
+    color: #9a9a9a;
+    font-style: italic;
+}
+
+.info-valor a {
+    color: #4d8a2e;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(77, 138, 46, 0.35);
+    transition: color 0.2s var(--ease-padrao), border-color 0.2s var(--ease-padrao);
+}
+
+.info-valor a:hover {
+    color: #3b6b22;
+    border-bottom-color: #3b6b22;
+}
+
+/* Selo colorido conforme o nível de restrição do dado */
+.selo-restricao {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.selo-restricao.ok {
+    background: #e6f4dd;
+    color: #3f6d22;
+    border: 1px solid #c8e4b4;
+}
+
+.selo-restricao.alerta {
+    background: #fdecea;
+    color: #a93226;
+    border: 1px solid #f5c6c0;
+}
+
+.selo-restricao.neutro {
+    background: #eef1f4;
+    color: #4a5560;
+    border: 1px solid #dbe1e7;
+}
+
 @media (max-width: 768px) {
     .modal-grid {
         grid-template-columns: 1fr;
         gap: 20px;
     }
     .modal-content { padding: 25px 20px; }
+    .lista-info.duas-colunas { grid-template-columns: 1fr; }
+    .bloco-info { padding: 16px; }
 }
 
 /* ------------------------------------------------------------------------------
