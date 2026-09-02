@@ -104,6 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="card-tag categoria">${categoriaTexto}</span>
                     </div>
 
+                    <p class="card-arquivo-fonte">${item['Arquivo Fonte'] || '-'}</p>
+
                     <h3>${item['Titulo'] || 'Sem Título'}</h3>
 
                     <p class="resumo-texto resumo-curto">${resumoTexto}</p>
@@ -213,32 +215,126 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 6. Controle do Modal (Pop-up)
+
+    // 6a. Utilitários de montagem do conteúdo
+
+    // Neutraliza caracteres que quebrariam o HTML (& < > ") antes de injetar no modal
+    function esc(texto) {
+        return String(texto ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // Transforma qualquer e-mail encontrado no texto em link clicável.
+    // Útil porque vários registros trazem o contato dentro do nome do responsável,
+    // no formato "Fulano de Tal (fulano@ufpr.br)".
+    function linkarEmails(textoJaEscapado) {
+        return textoJaEscapado.replace(
+            /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+            endereco => `<a href="mailto:${endereco}">${endereco}</a>`
+        );
+    }
+
+    // Classifica a restrição para escolher a cor do selo
+    function classeRestricao(valor) {
+        const v = valor.toLowerCase();
+        if (/sem\s*restri|semrestric|livre|p[uú]blic|aberto/.test(v)) return 'ok';
+        if (/restrito|restrita|confidencial|sigilo|interno|privado/.test(v)) return 'alerta';
+        return 'neutro';
+    }
+
+    // Monta um par "rótulo + valor". Se o campo estiver vazio no JSON,
+    // mostra "Não informado" em vez de sumir com a linha (mantém o layout previsível).
+    function campoInfo(rotulo, valor, opcoes = {}) {
+        const bruto = (valor ?? '').toString().trim();
+
+        if (!bruto) {
+            if (opcoes.ocultarSeVazio) return '';
+            return `
+                <div class="info-item">
+                    <span class="info-rotulo">${esc(rotulo)}</span>
+                    <span class="info-valor vazio">Não informado</span>
+                </div>`;
+        }
+
+        let conteudo = esc(bruto);
+
+        if (opcoes.comoEmail) {
+            conteudo = `<a href="mailto:${esc(bruto)}">${conteudo}</a>`;
+        } else if (opcoes.comoSelo) {
+            conteudo = `<span class="selo-restricao ${classeRestricao(bruto)}">${conteudo}</span>`;
+        } else {
+            conteudo = linkarEmails(conteudo);
+        }
+
+        return `
+            <div class="info-item${opcoes.larguraTotal ? ' largura-total' : ''}">
+                <span class="info-rotulo">${esc(rotulo)}</span>
+                <span class="info-valor">${conteudo}</span>
+            </div>`;
+    }
+
+    // 6b. Preenche e abre o pop-up
     function preencherEAbrirModal(item, categoria, resumo, linhagem) {
+        // Aceita as duas grafias possíveis da chave, caso o script Python mude no futuro
+        const respMetadado = item['Responsável metadados'] || item['Responsável pelo metadado'] || '';
+        const respDado     = item['Responsável pelo dado'] || '';
+        const emailContato = item['Email do Contato'] || '';
+        const licenca      = item['Licença'] || '';
+        const restricao    = item['Restrições'] || '';
+        const descRestricao = item['Descrição da Restrição'] || '';
+        const acessoOnline = item['Acesso online (URL)'] || '';
+
         conteudoModal.innerHTML = `
             <div class="tags-container" style="margin-bottom: 15px;">
-                <span class="card-tag">${item['Projeto BDG'] || 'Sem Projeto'}</span>
-                <span class="card-tag categoria">${categoria}</span>
+                <span class="card-tag">${esc(item['Projeto BDG'] || 'Sem Projeto')}</span>
+                <span class="card-tag categoria">${esc(categoria)}</span>
             </div>
 
-            <h2 style="color: #6fb048; margin-bottom: 5px; font-size: 1.6rem;">${item['Titulo'] || 'Sem Título'}</h2>
+            <h2 class="modal-titulo">${esc(item['Titulo'] || 'Sem Título')}</h2>
 
             <div class="modal-grid">
                 <div class="coluna-esquerda">
-                    <h4 style="margin-bottom: 12px; color: #333; border-bottom: 2px solid #6fb048; display: inline-block; padding-bottom: 3px;">Resumo</h4>
-                    <p style="font-size: 0.95rem; line-height: 1.6; color: #555; text-align: justify;">${resumo}</p>
+                    <h4 class="modal-titulo-secao">Resumo</h4>
+                    <p class="modal-texto">${esc(resumo)}</p>
                 </div>
 
                 <div class="coluna-direita">
                     <div class="detalhes-tecnicos">
-                        <p style="margin-bottom: 10px; color: #444;"><strong>Arquivo Fonte:</strong> <br><span style="color: #222; font-family: monospace; font-size: 0.9rem;">${item['Arquivo Fonte'] || '-'}</span></p>
-                        <p style="color: #444;"><strong>Camada (Layer):</strong> <br><span style="color: #222; font-family: monospace; font-size: 0.9rem;">${item['Camada (Layer)'] || '-'}</span></p>
+                        <p style="margin-bottom: 10px; color: #444;"><strong>Arquivo Fonte:</strong> <br><span style="color: #222; font-family: monospace; font-size: 0.9rem;">${esc(item['Arquivo Fonte'] || '-')}</span></p>
+                        <p style="color: #444;"><strong>Camada (Layer):</strong> <br><span style="color: #222; font-family: monospace; font-size: 0.9rem;">${esc(item['Camada (Layer)'] || '-')}</span></p>
                     </div>
                 </div>
             </div>
 
-            <div style="margin-top: 25px;">
-                <h4 style="margin-bottom: 12px; color: #333; border-bottom: 2px solid #6fb048; display: inline-block; padding-bottom: 3px;">Linhagem</h4>
-                <p style="font-size: 0.95rem; line-height: 1.6; color: #555; text-align: justify;">${linhagem}</p>
+            <div class="modal-secao">
+                <h4 class="modal-titulo-secao">Responsáveis e contato</h4>
+                <div class="bloco-info">
+                    <div class="lista-info duas-colunas">
+                        ${campoInfo('Responsável pelo dado', respDado)}
+                        ${campoInfo('Responsável pelo metadado', respMetadado)}
+                        ${campoInfo('E-mail de contato', emailContato, { comoEmail: true })}
+                        ${campoInfo('Acesso online', acessoOnline, { ocultarSeVazio: true })}
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-secao">
+                <h4 class="modal-titulo-secao">Licença e restrições de uso</h4>
+                <div class="bloco-info">
+                    <div class="lista-info duas-colunas">
+                        ${campoInfo('Licença', licenca)}
+                        ${campoInfo('Restrições', restricao, { comoSelo: true })}
+                        ${campoInfo('Descrição da restrição', descRestricao, { ocultarSeVazio: true, larguraTotal: true })}
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-secao">
+                <h4 class="modal-titulo-secao">Linhagem</h4>
+                <p class="modal-texto">${esc(linhagem)}</p>
             </div>
         `;
         modalOverlay.classList.add('active');
